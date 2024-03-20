@@ -9,6 +9,7 @@ const authRoutes = require("./routes/auth.js");
 const announcementRoutes = require("./routes/announcements.js")
 const rewardRoutes = require("./routes/rewards.js")
 const postRoutes = require("./routes/posts.js")
+const likeRoutes = require("./routes/likes.js")
 dotenv.config();
 
 const app = express();
@@ -21,6 +22,7 @@ app.use("/", authRoutes);
 app.use("/", announcementRoutes)
 app.use("/", rewardRoutes)
 app.use("/", postRoutes)
+app.use("/", likeRoutes)
 
 db();
 const PORT = 5000;
