@@ -38,7 +38,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    country: {
+    countryId: {
       type: String,
       required: true,
     },
@@ -46,19 +46,38 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    address: {
+      type: String,
+      required: true,
+    },
     birthday: {
-      type: [Date],
+      type: Date,
       required: true,
     },
     gender: {
       type: Number,
       required: true,
     },
+    point: {
+      type: Number,
+      default: 0,
+    },
+    spentPoint: {
+      type: Number,
+      default: 0,
+    },
+    earnPoint: {
+      type: Number,
+      default: 0,
+    },
     userType: {
       type: Number,
       default: 0,
       required: true,
     },
+    userRewards:{
+      type:[String],
+    }
   },
   { timestamps: true }
 );

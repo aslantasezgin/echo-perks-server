@@ -1,9 +1,10 @@
 const User = require("../modules/User.js");
 
 const updateUser = async (req, res, next) => {
+  const {id} = req.params
   try {
     const user = await User.findByIdAndUpdate(
-      req.params.id,
+      id,
       { $set: req.body },
       { new: true }
     );
@@ -21,6 +22,22 @@ const deleteUser = async (req, res, next) => {
     res
       .status(200)
       .json({ isSuccess: true, message: "User Delete Successful" });
+  } catch (error) {
+    res.status(400).json({ isSuccess: false, message: error });
+  }
+};
+
+const passiveUser = async (req, res, next) => {
+  const { id } = req.params;
+  try {
+    const user = await User.findByIdAndUpdate(
+      id,
+      { userType: 3 },
+      { new: true }
+    );
+    res
+      .status(200)
+      .json({ isSuccess: true, message: "User has been deactivated", user});
   } catch (error) {
     res.status(400).json({ isSuccess: false, message: error });
   }
@@ -45,9 +62,10 @@ const getAllUsers = async (req, res, next) => {
 };
 
 const getTeamUsers = async (req, res, next) => {
+  const {teamId} = req.params
   try {
-    const user = await User.find();
-    res.status(200).json({ isSuccess: true, user });
+    const user = await User.find({teamId: teamId});
+    res.status(200).json({ isSuccess: true, users: user });
   } catch (error) {
     res.status(400).json({ isSuccess: false, message: error });
   }
@@ -59,4 +77,5 @@ module.exports = {
   getDetailUser,
   getAllUsers,
   getTeamUsers,
+  passiveUser
 };

@@ -1,65 +1,164 @@
-const Rewards = require("../modules/Rewards.js")
+const Rewards = require("../modules/Rewards.js");
+const Users = require("../modules/User.js");
+const Points = require("../modules/Points.js");
+const Orders = require("../modules/Orders.js");
 
+const createReward = async (req, res, next) => {
+  const { slug } = req.body;
+  try {
+    const slugControl = await Rewards.findOne({ slug: slug });
 
-const createReward = async (req,res,next) => {
-    const {slug} = req.body
-    try{
-        const slugControl = await Rewards.findOne({ slug: slug });
+    if (slugControl != null) {
+      res.status(400).json({
+        isSuccess: false,
+        message: "The Rewards regarding this slug has been added before.",
+      });
+    } else {
+      const rewards = await Rewards.create(req.body);
 
-        if(slugControl != null){
-            res.status(400).json({isSuccess:false, message:"The Rewards regarding this slug has been added before."})
+      res.status(201).json({
+        isSuccess: true,
+        message: "Rewards created successfully.",
+        rewards,
+      });
+    }
+  } catch (error) {
+    res.status(500).json({
+      isSuccess: false,
+      message: "An error occurred while creating Rewards",
+    });
+  }
+};
 
-        }else{
-            const rewards = await Rewards.create(req.body) 
+const updateReward = async (req, res, next) => {
+  const { id } = req.params;
+  try {
+    const rewards = await Rewards.findByIdAndUpdate(
+      id,
+      { $set: req.body },
+      { new: true }
+    );
+    res.status(200).json({
+      isSuccess: true,
+      message: "Rewards updated successfully.",
+      rewards,
+    });
+  } catch (error) {
+    res.status(500).json({
+      isSuccess: false,
+      message: "An error occurred while updating Rewards",
+    });
+  }
+};
 
-            res.status(201).json({isSuccess:true, message: "Rewards created successfully.", rewards})
+const deleteReward = async (req, res, next) => {
+  const { id } = req.params;
+  try {
+    const rewards = await Rewards.findByIdAndDelete(id);
+    res
+      .status(200)
+      .json({ isSuccess: true, message: "Rewards deleted successfully." });
+  } catch (error) {
+    res.status(500).json({
+      isSuccess: false,
+      message: "An error occurred while deleting Rewards",
+    });
+  }
+};
+
+const getAllRewards = async (req, res, next) => {
+  try {
+    const rewards = await Rewards.find();
+    res.status(200).json({ isSuccess: true, rewards });
+  } catch (error) {
+    res.status(500).json({ isSuccess: false, message: error });
+  }
+};
+
+const getRewardsDetail = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const rewards = await Rewards.findOne({ _id: id });
+    res.status(200).json({ isSuccess: true, rewards });
+  } catch (error) {
+    res.status(500).json({ isSuccess: false, message: error });
+  }
+};
+
+const earnReward = async (req, res, next) => {
+  const { id } = req.params;
+  const { userId, pointType, point } = req.body;
+  try {
+    const reward = await Rewards.findById(id);
+    const user = await Users.findById(userId);
+
+    if (reward.price > user.point) {
+      return res
+        .status(400)
+        .json({
+          isSuccess: false,
+          error: "Your points balance is not enough.",
+        });
+    }
+    let rewardQuantity = reward.quantity;
+    if (rewardQuantity == 0) {
+      return res
+        .status(400)
+        .json({
+          isSuccess: false,
+          error: "The gift you want to buy is sold out.",
+        });
+    }
+    rewardQuantity--;
+    await Rewards.findByIdAndUpdate(
+      id,
+      { quantity: rewardQuantity },
+      { new: true }
+    );
+
+    let userNewBalance = user.point - reward.price;
+    await Users.findByIdAndUpdate(
+      userId,
+      { point: userNewBalance },
+      { new: true }
+    );
+
+    const point = await Points.create({
+        userId: userId,
+        pointType: pointType,
+        point: pointType == 1 ? reward.price : point,
+        pointDescription: pointType == 1 ? "Earned points from reward purchase" : "Earned points from manuel points",
+        pointDate: new Date(),
+      });
+
+      if(pointType == 1){
+        const userInfo = {
+         userId: userId,
+         fullname: user.fullname,
+         country:user.countryId,
+         city:user.cityId,
+         email:user.email,
+         address: user.address
         }
+        const order = await Orders.create({
+            user: userInfo,
+            orderDate: new Date(),
+            orderPrice: reward.price
+          });
+       return res.status(200).json({isSuccess:true, message:"Your order has been created.", order})
+      }
 
-    }catch(error){
-        res.status(500).json({isSuccess:false, message:"An error occurred while creating Rewards"})
-    }
-}
+    return res.status(200).json({ isSuccess: true, point });
+  } catch (error) {
+    return res.status(400).json({ isSuccess: false, error: error });
+  }
+};
 
-
-const updateReward = async(req,res,next)=>{
-    const {id} = req.params
-    try{
-        const rewards = await Rewards.findByIdAndUpdate(id, {$set:req.body}, {new:true})
-        res.status(200).json({isSuccess:true, message:"Rewards updated successfully.", rewards})
-    }catch(error){
-        res.status(500).json({isSuccess:false, message:"An error occurred while updating Rewards"})
-    }
-}
-
-
-const deleteReward =async(req,res,next)=>{
-    const {id} = req.params
-    try{
-        const rewards = await Rewards.findByIdAndDelete(id)
-        res.status(200).json({isSuccess:true, message:"Rewards deleted successfully."})
-    }catch(error){
-        res.status(500).json({isSuccess:false, message:"An error occurred while deleting Rewards"})
-    }
-}
-
-const getAllRewards = async(req,res,next)=>{
-    try{
-        const rewards = await Rewards.find()
-        res.status(200).json({isSuccess:true, rewards})
-    }catch(error){
-        res.status(500).json({isSuccess:false, message: error });
-
-    }
-}
-
-const getRewardsDetail = async(req,res,next)=>{
-    try{
-     const {id} = req.params
-     const rewards = await Rewards.findOne({_id: id})
-     res.status(200).json({isSuccess:true, rewards})
-    }catch(error){
-        res.status(500).json({isSuccess:false, message: error });
-    }
-}
-
-module.exports = {createReward, updateReward, deleteReward, getAllRewards, getRewardsDetail}
+module.exports = {
+  createReward,
+  updateReward,
+  deleteReward,
+  getAllRewards,
+  getRewardsDetail,
+  earnReward,
+};
