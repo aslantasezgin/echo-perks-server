@@ -49,7 +49,7 @@ const leadControl = (req, res, next) => {
     } else {
       return res
         .status(500)
-        .json({ isSuccess: false, message: "You are not Lead." });
+        .json({ isSuccess: false, message: "You are not authorized to perform this action." });
     }
   });
 };

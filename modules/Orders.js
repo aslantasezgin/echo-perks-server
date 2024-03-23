@@ -13,6 +13,10 @@ const orderSchema = mongoose.Schema({
     type: String,
     required: true,
   },
+  orderProduct:{
+    type:[],
+    required:true
+  }
 });
 
 

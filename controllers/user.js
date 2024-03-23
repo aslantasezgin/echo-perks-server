@@ -48,7 +48,7 @@ const getDetailUser = async (req, res, next) => {
     const user = await User.findById(req.params.id);
     res.status(200).json({ isSuccess: true, user });
   } catch (error) {
-    res.status(400).json({ isSuccess: false, message: error });
+    res.status(400).json({ isSuccess: false, error: error });
   }
 };
 

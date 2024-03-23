@@ -140,10 +140,14 @@ const earnReward = async (req, res, next) => {
          email:user.email,
          address: user.address
         }
+
+
+
         const order = await Orders.create({
             user: userInfo,
             orderDate: new Date(),
-            orderPrice: reward.price
+            orderPrice: reward.price,
+            orderProduct: reward
           });
        return res.status(200).json({isSuccess:true, message:"Your order has been created.", order})
       }
