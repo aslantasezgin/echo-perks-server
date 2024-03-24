@@ -40,7 +40,6 @@ const getAllTasks = async (req, res, next) => {
     const userType = getUserTypeWithToken(req.cookies.token);
     const userId = getUserIdWithToken(req.cookies.token);
     const leadId = getUserIdWithToken(req.cookies.token);
-    console.log(userType)
 
     if (userType == 1) {
       const tasks = await Tasks.find();
@@ -60,21 +59,15 @@ const getAllTasks = async (req, res, next) => {
   }
 };
 
-// const getLeadTasks = async (req, res, next) => {
-//   try {
-//     const leadId = getUserIdWithToken(req.cookies.token);
-//   } catch (error) {
-//     return res.status(400).json({ isSuccess: false, error: error });
-//   }
-// };
+const getTaskDetail = async(req,res,next) => {
+  const {id} = req.params
+  try{
+   const task = await Tasks.findById(id)
+   return res.status(200).json({isSuccess:true, task})
+  }catch(error){
+    return res.status(400).json({ isSuccess: false, error: error });
+  }
+}
 
-// const getUserTasks = async (req, res, next) => {
-//   try {
 
-//     return res.status(200).json({ isSuccess: true, tasks });
-//   } catch (error) {
-//     return res.status(400).json({ isSuccess: false, error: error });
-//   }
-// };
-
-module.exports = { createTask, getAllTasks };
+module.exports = { createTask, getAllTasks, getTaskDetail };

@@ -12,6 +12,7 @@ const postRoutes = require("./routes/posts.js")
 const likeRoutes = require("./routes/likes.js")
 const orderRoutes = require("./routes/orders.js")
 const taskRoutes = require("./routes/tasks.js")
+const messageRoutes = require("./routes/messages.js")
 dotenv.config();
 
 const app = express();
@@ -27,6 +28,7 @@ app.use("/", postRoutes)
 app.use("/", likeRoutes)
 app.use("/", orderRoutes)
 app.use("/", taskRoutes)
+app.use("/", messageRoutes)
 db();
 const PORT = 5000;
 
