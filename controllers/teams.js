@@ -28,7 +28,6 @@ const updateTeam = async (req, res, next) => {
       { $set: req.body },
       { new: true }
     );
-    console.log(req.body)
    return res.status(200).json({
       isSuccess: true,
       message: "Teams updated successfully.",

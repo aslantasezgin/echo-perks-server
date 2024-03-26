@@ -2,6 +2,7 @@ const User = require("../modules/User.js");
 const Post = require("../modules/Posts.js")
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const { registerTemplate, sendMail } = require("../utils/mail.js");
 
 const register = async (req, res, next) => {
   const { username, password, email, img } = req.body;
@@ -28,6 +29,9 @@ const register = async (req, res, next) => {
 
     const newUser = await User.create({ ...req.body, password: passwordHash });
 
+   
+    const mailTemplate = registerTemplate(username, password)
+    await sendMail(email, "Welcome To The Reward App ", mailTemplate);
 
     const token = await jwt.sign(
       { id: newUser._id, userType: newUser.userType },

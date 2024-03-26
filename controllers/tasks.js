@@ -4,14 +4,16 @@ const {
   getUserIdWithToken,
   getUserTypeWithToken,
 } = require("../utils/getUserIdWithToken.js");
+const { sendMail, taskTemplate, taskUpdateTemplate } = require("../utils/mail.js");
 
 const createTask = async (req, res, next) => {
   try {
-    const { point } = req.body;
+    const { point, userId, description } = req.body;
 
     const leadId = getUserIdWithToken(req.cookies.token);
     const lead = await User.findById(leadId);
     const leadPoint = lead.point;
+    const user = await User.findById(userId);
 
     if (leadPoint == null || leadPoint == undefined) {
       return res.status(400).json({
@@ -30,8 +32,44 @@ const createTask = async (req, res, next) => {
     res
       .status(200)
       .json({ isSuccess: true, message: "Task created successfully.", task });
+
+    const mailTemplate = taskTemplate("You Have A New Task!", description);
+    await sendMail(user.email, "You Have A New Task", mailTemplate);
   } catch (error) {
     res.status(500).json({ isSuccess: false, error: error });
+  }
+};
+
+const updateTask = async (req, res, next) => {
+  const { id } = req.params;
+  try {
+
+    const userId = getUserIdWithToken(req.cookies.token);
+    const taskDetail = await Tasks.findById(id);
+
+    const task = await Tasks.findByIdAndUpdate(
+      id,
+      { $set: req.body },
+      { new: true }
+    );
+
+
+    const user = userId == taskDetail.userId ? await User.findById(taskDetail.leadId) : await User.findById(taskDetail.userId);
+    
+    const mailTemplate = taskUpdateTemplate("Task Status Changed!", taskDetail.description);
+    await sendMail(user.email, "Task Status Changed", mailTemplate);
+
+    return res.status(200).json({
+      isSuccess: true,
+      message: "Tasks updated successfully.",
+      task,
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      isSuccess: false,
+      error: error,
+    });
   }
 };
 
@@ -44,30 +82,26 @@ const getAllTasks = async (req, res, next) => {
     if (userType == 1) {
       const tasks = await Tasks.find();
       return res.status(200).json({ isSuccess: true, tasks });
-
     } else if (userType == 2) {
       const tasks = await Tasks.find({ leadId: leadId });
       return res.status(200).json({ isSuccess: true, tasks });
-
     } else {
       const tasks = await Tasks.find({ userId: userId });
       return res.status(200).json({ isSuccess: true, tasks });
-
     }
   } catch (error) {
     return res.status(400).json({ isSuccess: false, error: error });
   }
 };
 
-const getTaskDetail = async(req,res,next) => {
-  const {id} = req.params
-  try{
-   const task = await Tasks.findById(id)
-   return res.status(200).json({isSuccess:true, task})
-  }catch(error){
+const getTaskDetail = async (req, res, next) => {
+  const { id } = req.params;
+  try {
+    const task = await Tasks.findById(id);
+    return res.status(200).json({ isSuccess: true, task });
+  } catch (error) {
     return res.status(400).json({ isSuccess: false, error: error });
   }
-}
+};
 
-
-module.exports = { createTask, getAllTasks, getTaskDetail };
+module.exports = { createTask, getAllTasks, getTaskDetail, updateTask };

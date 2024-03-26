@@ -2,6 +2,8 @@ const Rewards = require("../modules/Rewards.js");
 const Users = require("../modules/User.js");
 const Points = require("../modules/Points.js");
 const Orders = require("../modules/Orders.js");
+const { orderTemplate, sendMail } = require("../utils/mail.js");
+const { getUserIdWithToken } = require("../utils/getUserIdWithToken.js");
 
 const createReward = async (req, res, next) => {
   const { slug } = req.body;
@@ -87,9 +89,10 @@ const getRewardsDetail = async (req, res, next) => {
 
 const earnReward = async (req, res, next) => {
   const { id } = req.params;
-  const { userId, pointType, point } = req.body;
+  const {pointType } = req.body;
   try {
     const reward = await Rewards.findById(id);
+    const userId = getUserIdWithToken(req.cookies.token);
     const user = await Users.findById(userId);
 
     if (reward.price > user.point) {
@@ -141,14 +144,16 @@ const earnReward = async (req, res, next) => {
          address: user.address
         }
 
-
-
         const order = await Orders.create({
             user: userInfo,
             orderDate: new Date(),
             orderPrice: reward.price,
             orderProduct: reward
           });
+
+          const mailTemplate = orderTemplate(userInfo, new Date(), reward.price, reward);
+          await sendMail(userInfo.email, "Your orders created", mailTemplate);
+
        return res.status(200).json({isSuccess:true, message:"Your order has been created.", order})
       }
 
