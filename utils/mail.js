@@ -53,7 +53,7 @@ const registerTemplate = (username, password) =>{
 }
 
 
-const orderTemplate = (user, orderDate, orderPrice, orderProduct) => {
+const orderAcceptedTemplate = (user, orderDate, orderPrice, orderProduct) => {
     const mailTemplate = `
     <html>
       <head>
@@ -130,14 +130,45 @@ const orderTemplate = (user, orderDate, orderPrice, orderProduct) => {
         </ul>
         <p>You can view the product image <a href="${orderProduct.img}">here</a>.</p>
         <p>If you have any questions, feel free to contact us.</p>
-        <p>Thank you,<br>[Store Name]</p>
+        <p>Thank you,<br> EchoPerks</p>
       </body>
     </html>
   `;
   return mailTemplate;
 }
 
+const orderRejectedTemplate = (title) => {
+    const mailTemplate = `
+    <html>
+      <head>
+        <style>
+        </style>
+      </head>
+      <body>
+        <h1>${title}</h1>
+        <p>If you have any questions, feel free to contact us.</p>
+      </body>
+    </html>
+  `;
+  return mailTemplate
+}
 
+
+const orderCreatedTemplate = (title, description) => {
+    const mailTemplate = `
+    <html>
+      <head>
+        <style>
+        </style>
+      </head>
+      <body>
+        <h1>${title}</h1>
+        <p>${description}</p>
+      </body>
+    </html>
+  `;
+  return mailTemplate
+}
 
 
 
@@ -158,8 +189,8 @@ const sendMail = async (to, subject, text) => {
       html:text,
     });
   } catch (error) {
-    console.error("Mail gönderirken hata oluştu:", error);
+    console.error("Mail gönderirken hata oluştu:");
   }
 };
 
-module.exports = { sendMail, taskTemplate, registerTemplate, taskUpdateTemplate, orderTemplate };
+module.exports = { sendMail, taskTemplate, registerTemplate, taskUpdateTemplate, orderAcceptedTemplate, orderCreatedTemplate, orderRejectedTemplate };

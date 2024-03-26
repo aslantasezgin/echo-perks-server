@@ -16,7 +16,12 @@ const orderSchema = mongoose.Schema({
   orderProduct:{
     type:[],
     required:true
-  }
+  },
+  orderStatus: {
+    type: Number,
+    required: true,
+    default: 0
+  },
 });
 
 

@@ -2,7 +2,7 @@ const Rewards = require("../modules/Rewards.js");
 const Users = require("../modules/User.js");
 const Points = require("../modules/Points.js");
 const Orders = require("../modules/Orders.js");
-const { orderTemplate, sendMail } = require("../utils/mail.js");
+const { orderTemplate, sendMail, orderCreatedTemplate } = require("../utils/mail.js");
 const { getUserIdWithToken } = require("../utils/getUserIdWithToken.js");
 
 const createReward = async (req, res, next) => {
@@ -148,10 +148,11 @@ const earnReward = async (req, res, next) => {
             user: userInfo,
             orderDate: new Date(),
             orderPrice: reward.price,
-            orderProduct: reward
+            orderProduct: reward,
+            orderStatus: 0
           });
 
-          const mailTemplate = orderTemplate(userInfo, new Date(), reward.price, reward);
+          const mailTemplate = orderCreatedTemplate("Your order has been created", "Your order has been created. You will be notified by e-mail when your order is confirmed.");
           await sendMail(userInfo.email, "Your orders created", mailTemplate);
 
        return res.status(200).json({isSuccess:true, message:"Your order has been created.", order})
