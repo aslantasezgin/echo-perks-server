@@ -18,6 +18,9 @@ const orderRoutes = require("./routes/orders.js")
 const taskRoutes = require("./routes/tasks.js")
 const messageRoutes = require("./routes/messages.js")
 const teamsRoutes = require("./routes/teams.js")
+const positionRoutes = require("./routes/positions.js")
+const countryRoutes = require("./routes/countries.js")
+const cityRoutes = require("./routes/cities.js")
 
 //config
 dotenv.config();
@@ -46,6 +49,10 @@ app.use("/", orderRoutes)
 app.use("/", taskRoutes)
 app.use("/", messageRoutes)
 app.use("/", teamsRoutes)
+app.use("/", positionRoutes)
+app.use("/", countryRoutes)
+app.use("/", cityRoutes)
+
 db();
 const PORT = 5000;
 

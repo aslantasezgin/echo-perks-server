@@ -13,15 +13,19 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    phoneNumber:{
+      type:String,
+      required: true
+    },
     positionId: {
-      type: Number,
+      type: String,
       required: true,
     },
     positionName: {
       type: String,
     },
     teamId: {
-      type: Number,
+      type: String,
       required: true,
     },
     teamName: {

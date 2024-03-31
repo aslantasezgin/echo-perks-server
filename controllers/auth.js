@@ -3,12 +3,21 @@ const Post = require("../modules/Posts.js")
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { registerTemplate, sendMail } = require("../utils/mail.js");
+const Teams = require("../modules/Teams.js");
+const Positions = require("../modules/Positions.js");
+
 const cloudinary = require("cloudinary").v2
 
 const register = async (req, res, next) => {
-  const { username, password, email, img } = req.body;
+  const { username, password, email, img, phoneNumber, teamId, positionId } = req.body;
   try {
     const user = await User.findOne({ email });
+    const usernameControl = await User.findOne({ username})
+    const phone = await User.findOne({ phoneNumber})
+    const team = await Teams.findOne({ _id: teamId })
+    const position = await Positions.findOne({_id: positionId})
+    console.log(team)
+    console.log(position)
     if (user != null) {
       return res
         .status(200)
@@ -16,6 +25,24 @@ const register = async (req, res, next) => {
           isSuccess: false,
           message: "There is a user belonging to this email.",
         });
+    }
+
+    if(usernameControl !== null){
+      return res
+      .status(200)
+      .json({
+        isSuccess: false,
+        message: "There is a user belonging to this username.",
+      });
+    }
+
+    if(phone !== null){
+      return res
+      .status(200)
+      .json({
+        isSuccess: false,
+        message: "There is a user belonging to this phoneNumber.",
+      });
     }
 
     if (password.length < 6) {
@@ -34,7 +61,7 @@ const register = async (req, res, next) => {
 
     req.body.img = isCreateImg.url
 
-    const newUser = await User.create({ ...req.body, password: passwordHash });
+    const newUser = await User.create({ ...req.body, password: passwordHash, positionName:position.positionName, teamName: team.teamName });
     res.status(200).json({
       isSuccess:true,
       newUser,
@@ -45,7 +72,7 @@ const register = async (req, res, next) => {
     await sendMail(email, "Welcome To The Reward App ", mailTemplate);
 
     const post = await Post.create({
-      img:img,
+      img:isCreateImg.url,
       title: "A New Member Joined Us!",
       content: `New user "${username}" has been created.`,
       user: newUser._id
