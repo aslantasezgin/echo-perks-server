@@ -10,7 +10,7 @@ const verifyToken = (req, res, next) => {
 
   jwt.verify(token, "SECRET_KEY", (err, user) => {
     if (err) {
-      return res.status(401).json({ isSuccess: false, message: err });
+      return res.status(401).json({ isSuccess: false, message: "You must login." });
     } else {
       req.user = user;
       next();
@@ -36,7 +36,7 @@ const adminControl = (req, res, next) => {
       next();
     } else {
       return res
-        .status(500)
+        .status(401)
         .json({ isSuccess: false, message: "You are not Admin." });
     }
   });
@@ -48,7 +48,7 @@ const leadControl = (req, res, next) => {
       next();
     } else {
       return res
-        .status(500)
+        .status(401)
         .json({ isSuccess: false, message: "You are not authorized to perform this action." });
     }
   });

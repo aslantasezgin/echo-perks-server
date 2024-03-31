@@ -4,6 +4,10 @@ const cookieParser = require("cookie-parser");
 const bodyParser = require("body-parser");
 const dotenv = require("dotenv");
 const db = require("./config/db.js");
+const cloudinary = require("cloudinary").v2
+
+
+//routes
 const userRoutes = require("./routes/user.js");
 const authRoutes = require("./routes/auth.js");
 const announcementRoutes = require("./routes/announcements.js")
@@ -14,10 +18,21 @@ const orderRoutes = require("./routes/orders.js")
 const taskRoutes = require("./routes/tasks.js")
 const messageRoutes = require("./routes/messages.js")
 const teamsRoutes = require("./routes/teams.js")
+
+//config
 dotenv.config();
+          
+cloudinary.config({ 
+  cloud_name: 'dfsnp5z9v', 
+  api_key: '476151811731492',   
+  api_secret: 'yx8w6mAG1u4Yx4ojNqFP6-ECyqU' 
+});
 
 const app = express();
-app.use(cors());
+app.use(cors({
+  origin: 'http://localhost:3000',
+  credentials: true 
+}));
 app.use(bodyParser.json({ limit: "30mb", extended: true }));
 app.use(bodyParser.urlencoded({ limit: "30mb", extended: true }));
 app.use(cookieParser());

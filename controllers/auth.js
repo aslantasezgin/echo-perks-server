@@ -3,6 +3,7 @@ const Post = require("../modules/Posts.js")
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { registerTemplate, sendMail } = require("../utils/mail.js");
+const cloudinary = require("cloudinary").v2
 
 const register = async (req, res, next) => {
   const { username, password, email, img } = req.body;
@@ -10,7 +11,7 @@ const register = async (req, res, next) => {
     const user = await User.findOne({ email });
     if (user != null) {
       return res
-        .status(400)
+        .status(200)
         .json({
           isSuccess: false,
           message: "There is a user belonging to this email.",
@@ -19,29 +20,29 @@ const register = async (req, res, next) => {
 
     if (password.length < 6) {
       return res
-        .status(400)
+        .status(200)
         .json({
           isSuccess: false,
-          message: "Your password must be greater than 6 characters.",
+          message: "This password must be greater than 6 characters.",
         });
     }
     const passwordHash = await bcrypt.hash(password, 12);
 
-    const newUser = await User.create({ ...req.body, password: passwordHash });
+    const isCreateImg = await cloudinary.uploader.upload(img, {
+      folder:"users"
+    })
 
+    req.body.img = isCreateImg.url
+
+    const newUser = await User.create({ ...req.body, password: passwordHash });
+    res.status(200).json({
+      isSuccess:true,
+      newUser,
+      message:"The user has been created successfully."
+    });
    
     const mailTemplate = registerTemplate(username, password)
     await sendMail(email, "Welcome To The Reward App ", mailTemplate);
-
-    const token = await jwt.sign(
-      { id: newUser._id, userType: newUser.userType },
-      "SECRET_KEY",
-      { expiresIn: "1h" }
-    );
-
-    res.status(200).json({
-      newUser,
-    });
 
     const post = await Post.create({
       img:img,
@@ -50,10 +51,10 @@ const register = async (req, res, next) => {
       user: newUser._id
     });
 
-    res.status(200).json({isSuccess:true})
 
   } catch (error) {
-    res.status(500).json({ isSuccess: false, message: error });
+    res.status(500).json({ isSuccess: false, message: "An error has occurred. Please try again later." });
+    console.log(error)
   }
 };
 
@@ -87,7 +88,7 @@ const login = async (req, res, next) => {
       token,
     });
   } catch (error) {
-    res.status(500).json({ isSuccess: false, message: error });
+    res.status(500).json({ isSuccess: false, message: "An error has occurred. Please try again later." });
   }
 };
 

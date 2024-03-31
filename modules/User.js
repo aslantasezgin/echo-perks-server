@@ -19,7 +19,6 @@ const userSchema = new mongoose.Schema(
     },
     positionName: {
       type: String,
-      required: true,
     },
     teamId: {
       type: Number,
@@ -27,7 +26,6 @@ const userSchema = new mongoose.Schema(
     },
     teamName: {
       type: String,
-      required: true,
     },
     email: {
       type: String,
@@ -40,15 +38,12 @@ const userSchema = new mongoose.Schema(
     },
     countryId: {
       type: String,
-      required: true,
     },
     cityId: {
       type: String,
-      required: true,
     },
     address: {
       type: String,
-      required: true,
     },
     birthday: {
       type: Date,
