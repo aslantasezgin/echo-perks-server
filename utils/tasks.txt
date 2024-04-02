@@ -1,0 +1,6 @@
+
+POSTMANE EKLENECEKLER
+
+Passive user
+add lead to team
+get team detail

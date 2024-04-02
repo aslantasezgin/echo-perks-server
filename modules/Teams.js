@@ -8,11 +8,9 @@ teamName:{
 },
 teamLeadId:{
     type:mongoose.Schema.ObjectId,
-    required:true
 },
 teamLeadFullName:{
     type:String,
-    required:true
 }
 })
 

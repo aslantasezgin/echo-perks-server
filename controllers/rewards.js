@@ -129,12 +129,10 @@ const earnReward = async (req, res, next) => {
     const point = await Points.create({
         userId: userId,
         pointType: pointType,
-        point: pointType == 1 ? reward.price : point,
-        pointDescription: pointType == 1 ? "Earned points from reward purchase" : "Earned points from manuel points",
+        point: reward.price,
+        pointDescription: "Spent points from reward purchase",
         pointDate: new Date(),
       });
-
-      if(pointType == 1){
         const userInfo = {
          userId: userId,
          fullname: user.fullname,
@@ -156,9 +154,7 @@ const earnReward = async (req, res, next) => {
           await sendMail(userInfo.email, "Your orders created", mailTemplate);
 
        return res.status(200).json({isSuccess:true, message:"Your order has been created.", order})
-      }
 
-    return res.status(200).json({ isSuccess: true, point });
   } catch (error) {
     return res.status(400).json({ isSuccess: false, error: error });
   }

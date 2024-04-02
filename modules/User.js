@@ -74,6 +74,10 @@ const userSchema = new mongoose.Schema(
       default: 0,
       required: true,
     },
+    isPassive:{
+      type:Boolean,
+      default: false
+    },
     userRewards:{
       type:[String],
     }
