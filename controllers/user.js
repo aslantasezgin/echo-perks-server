@@ -1,18 +1,20 @@
 const User = require("../modules/User.js");
 const Teams = require("../modules/Teams.js");
 const Positions = require("../modules/Positions.js");
-const cloudinary = require("cloudinary").v2
+const cloudinary = require("cloudinary").v2;
+const { getUserIdWithToken } = require("../utils/getUserIdWithToken.js");
 
 const updateUser = async (req, res, next) => {
   const { id } = req.params;
-  const { username, password, email, img, phoneNumber, teamId, positionId } = req.body;
+  const { username, password, email, img, phoneNumber, teamId, positionId } =
+    req.body;
   try {
     const mailControl = await User.findOne({ email });
     const usernameControl = await User.findOne({ username });
     const phoneControl = await User.findOne({ phoneNumber });
-    const team = await Teams.findOne({ _id: teamId })
-    const position = await Positions.findOne({_id: positionId})
-    if (usernameControl &&  usernameControl._id.toString() !== id) {
+    const team = await Teams.findOne({ _id: teamId });
+    const position = await Positions.findOne({ _id: positionId });
+    if (usernameControl && usernameControl._id.toString() !== id) {
       return res.status(200).json({
         isSuccess: false,
         message: "There is a user belonging to this username.",
@@ -28,7 +30,7 @@ const updateUser = async (req, res, next) => {
       }
     }
 
-    if (mailControl &&  mailControl._id.toString() !== id) {
+    if (mailControl && mailControl._id.toString() !== id) {
       return res.status(200).json({
         isSuccess: false,
         message: "There is a user belonging to this email.",
@@ -40,18 +42,20 @@ const updateUser = async (req, res, next) => {
         folder: "users",
       });
     }
-    if (phoneControl && usernameControl._id.toString() !== id){
-      return res
-        .status(200)
-        .json({
-          isSuccess: false,
-          message: "There is a user belonging to this phone number.",
-        });
-    } 
+    if (phoneControl && usernameControl._id.toString() !== id) {
+      return res.status(200).json({
+        isSuccess: false,
+        message: "There is a user belonging to this phone number.",
+      });
+    }
 
     const user = await User.findByIdAndUpdate(
       id,
-      { $set: req.body,  positionName:position.positionName, teamName: team.teamName},
+      {
+        $set: req.body,
+        positionName: position.positionName,
+        teamName: team.teamName,
+      },
       { new: true }
     );
     res.status(200).json({
@@ -60,12 +64,10 @@ const updateUser = async (req, res, next) => {
       message: "User update successful.",
     });
   } catch (error) {
-    res
-      .status(500)
-      .json({
-        isSuccess: false,
-        message: "An error occurred. Please try again later.",
-      });
+    res.status(500).json({
+      isSuccess: false,
+      message: "An error occurred. Please try again later.",
+    });
     console.log(error);
   }
 };
@@ -81,7 +83,6 @@ const deleteUser = async (req, res, next) => {
   }
 };
 
-
 const getDetailUser = async (req, res, next) => {
   try {
     const user = await User.findById(req.params.id);
@@ -93,7 +94,7 @@ const getDetailUser = async (req, res, next) => {
 
 const getAllUsers = async (req, res, next) => {
   try {
-    const user = await User.find({isPassive:false});
+    const user = await User.find({ isPassive: false });
     res.status(200).json({ isSuccess: true, user });
   } catch (error) {
     res.status(400).json({ isSuccess: false, message: error });
@@ -101,24 +102,36 @@ const getAllUsers = async (req, res, next) => {
 };
 
 const getTeamUsers = async (req, res, next) => {
-  const { teamId } = req.params;
   try {
-    const user = await User.find({ teamId: teamId });
-    res.status(200).json({ isSuccess: true, users: user });
+    const leadId = getUserIdWithToken(req.cookies.token);
+    const user = await User.findOne({ _id: leadId });
+    const teamUsers = await User.find({teamId: user.teamId });
+    res.status(200).json({ isSuccess: true, users: teamUsers });
+  } catch (error) {
+    res.status(400).json({ isSuccess: false, message: error });
+    console.log(error);
+  }
+};
+
+const setPassiveUser = async (req, res, next) => {
+  const { id } = req.params;
+  try {
+    const user = await User.findByIdAndUpdate(
+      id,
+      { $set: { isPassive: true } },
+      { new: true }
+    );
+    res
+      .status(200)
+      .json({
+        isSuccess: true,
+        users: user,
+        message: "The user has been deactivated.",
+      });
   } catch (error) {
     res.status(400).json({ isSuccess: false, message: error });
   }
 };
-
-const setPassiveUser = async(req,res,next) => {
-  const{id} = req.params
-  try{
-    const user = await User.findByIdAndUpdate(id, { $set: { isPassive: true } }, { new: true });
-    res.status(200).json({ isSuccess: true, users: user, message:"The user has been deactivated." });
-  }catch(error){
-    res.status(400).json({ isSuccess: false, message: error });
-  }
-}
 
 module.exports = {
   updateUser,

@@ -28,7 +28,7 @@ const createTask = async (req, res, next) => {
     }
     const taskData = { ...req.body, leadId };
 
-    const task = await Tasks.create(taskData);
+    const task = await Tasks.create({...taskData, userFullname: user.fullname});
     res
       .status(200)
       .json({ isSuccess: true, message: "Task created successfully.", task });

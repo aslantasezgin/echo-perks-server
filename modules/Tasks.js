@@ -14,6 +14,10 @@ const tasksSchema = mongoose.Schema({
     type:mongoose.Schema.ObjectId,
     required:true
  },
+ userFullname:{
+   type:String,
+   required:true
+ },
  description:{
     type:String,
     required:true

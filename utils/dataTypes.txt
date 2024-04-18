@@ -10,3 +10,9 @@ userTypes
 pointTypes 
 1 -> kazanılan puan
 2 -> harcanan puan
+
+tasks
+0 -> pending
+1 -> in process
+2 -> ready for test
+3 -> completed

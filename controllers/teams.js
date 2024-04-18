@@ -94,6 +94,16 @@ const addLeadToTeam = async (req, res, next) => {
 const deleteTeam = async (req, res, next) => {
   const { id } = req.params;
   try {
+
+    const oldTeamLead = await Teams.findById(id);
+    const teamsLead = await Teams.find({ teamLeadId: oldTeamLead.teamLeadId });
+    if (oldTeamLead && teamsLead.length <= 1) {
+      oldUser = await User.findByIdAndUpdate(oldTeamLead.teamLeadId, {
+        $set: { userType: 0 },
+      });
+      console.log(oldUser.userType)
+    }
+
     const teams = await Teams.findByIdAndDelete(id);
     return res.status(200).json({
       isSuccess: true,
@@ -114,4 +124,5 @@ module.exports = {
   updateTeam,
   addLeadToTeam,
   getTeamDetail,
+  deleteTeam
 };
