@@ -34,23 +34,76 @@ const taskUpdateTemplate = (title, description) => {
 }
 
 
-const registerTemplate = (username, password) =>{
-    const mailTemplate = `
-    <html>
-      <head>
-        <style>
-        </style>
-      </head>
-      <body>
-        <h1>Welcome to the Rewards App</h1>
-        <p>Username: ${username}</p>
-        <p>Password: ${password}</p>
+const registerTemplate = (username, password) => {
+  const mailTemplate = `
+  <html>
+    <head>
+      <style>
+          /* Global styles */
+          * {
+              box-sizing: border-box;
+              margin: 0;
+              padding: 0;
+          }
 
-      </body>
-    </html>
-  `;
-  return mailTemplate
+          body {
+              font-family: Arial, sans-serif;
+              font-size: 15px;
+              line-height: 1.6;
+              color: #333;
+              background-color: #f5f5f5;
+          }
+
+          .container {
+              max-width: 600px;
+              margin: 0 auto;
+              padding: 40px;
+              background: #FFFFFF;
+              border-radius: 4px;
+              box-shadow: 0px 4px 14px rgba(0, 0, 0, 0.03);
+          }
+
+          h1 {
+              font-size: 24px;
+              color: #28374C;
+              margin-bottom: 20px;
+              text-align: center;
+          }
+
+          p {
+              margin-bottom: 20px;
+              text-align: justify;
+          }
+
+          /* Media queries */
+          @media screen and (max-width: 600px) {
+              h1 {
+                  font-size: 20px;
+              }
+
+              p {
+                  font-size: 14px;
+              }
+          }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <h1>Welcome to the Rewards App</h1>
+        <p>Dear ${username},</p>
+        <p>Thank you for joining our Rewards App. Here are your login details:</p>
+        <ul>
+          <li><strong>Username:</strong> ${username}</li>
+          <li><strong>Password:</strong> ${password}</li>
+        </ul>
+        <p style="margin-top:10px">We hope you enjoy our services!</p>
+      </div>
+    </body>
+  </html>
+`;
+return mailTemplate;
 }
+
 
 
 const orderAcceptedTemplate = (user, orderDate, orderPrice, orderProduct) => {

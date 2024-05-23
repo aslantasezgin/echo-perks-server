@@ -1,3 +1,4 @@
+const Points = require("../modules/Points.js");
 const Tasks = require("../modules/Tasks.js");
 const User = require("../modules/User.js");
 const {
@@ -42,6 +43,7 @@ const createTask = async (req, res, next) => {
 
 const updateTask = async (req, res, next) => {
   const { id } = req.params;
+  const {taskStatus} = req.body
   try {
 
     const userId = getUserIdWithToken(req.cookies.token);
@@ -56,6 +58,30 @@ const updateTask = async (req, res, next) => {
 
     const user = userId == taskDetail.userId ? await User.findById(taskDetail.leadId) : await User.findById(taskDetail.userId);
     
+
+    if(taskStatus == "3"){
+      console.log(taskDetail.userId)
+      let userPoint = await User.findById(taskDetail.userId)
+      let newBalance = userPoint.point + taskDetail.point
+      await User.findByIdAndUpdate(
+        taskDetail.userId,
+        { point: newBalance },
+        { new: true }
+      );
+
+      const point = await Points.create({
+        userId: taskDetail.userId,
+        pointType: "1",
+        point: taskDetail.point,
+        pointDescription: "Earned points from task.",
+        pointDate: new Date(),
+      });
+
+      console.log(point)
+
+    }
+
+
     const mailTemplate = taskUpdateTemplate("Task Status Changed!", taskDetail.description);
     await sendMail(user.email, "Task Status Changed", mailTemplate);
 

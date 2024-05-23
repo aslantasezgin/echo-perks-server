@@ -14,7 +14,7 @@ const pointsSchema = mongoose.Schema({
     required:true
   },
   point:{
-    type:String,
+    type:Number,
   },
   pointDate:{
     type:Date,
