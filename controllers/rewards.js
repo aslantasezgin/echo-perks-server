@@ -44,7 +44,8 @@ const createReward = async (req, res, next) => {
 };
 
 const updateReward = async (req, res, next) => {
-  const { id, img} = req.params;
+  const { id} = req.params;
+  const {img} = req.body
   try {
 
 
@@ -103,6 +104,17 @@ const getRewardsDetail = async (req, res, next) => {
   try {
     const { id } = req.params;
     const rewards = await Rewards.findOne({ _id: id });
+    res.status(200).json({ isSuccess: true, rewards });
+  } catch (error) {
+    res.status(500).json({ isSuccess: false, message: error });
+  }
+};
+
+
+const getRewardsDetailBySlug = async (req, res, next) => {
+  try {
+    const { slug } = req.params;
+    const rewards = await Rewards.findOne({ slug: slug });
     res.status(200).json({ isSuccess: true, rewards });
   } catch (error) {
     res.status(500).json({ isSuccess: false, message: error });
@@ -189,4 +201,5 @@ module.exports = {
   getAllRewards,
   getRewardsDetail,
   earnReward,
+  getRewardsDetailBySlug
 };
