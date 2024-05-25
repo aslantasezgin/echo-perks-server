@@ -77,7 +77,6 @@ const updateTask = async (req, res, next) => {
         pointDate: new Date(),
       });
 
-      console.log(point)
 
     }
 

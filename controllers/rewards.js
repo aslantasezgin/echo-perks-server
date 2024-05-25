@@ -2,11 +2,13 @@ const Rewards = require("../modules/Rewards.js");
 const Users = require("../modules/User.js");
 const Points = require("../modules/Points.js");
 const Orders = require("../modules/Orders.js");
+const cloudinary = require("cloudinary").v2;
+
 const { orderTemplate, sendMail, orderCreatedTemplate } = require("../utils/mail.js");
 const { getUserIdWithToken } = require("../utils/getUserIdWithToken.js");
 
 const createReward = async (req, res, next) => {
-  const { slug } = req.body;
+  const { slug, img} = req.body;
   try {
     const slugControl = await Rewards.findOne({ slug: slug });
 
@@ -16,6 +18,15 @@ const createReward = async (req, res, next) => {
         message: "The Rewards regarding this slug has been added before.",
       });
     } else {
+
+ 
+        const isCreateImg = await cloudinary.uploader.upload(img, {
+          folder: "rewards",
+        });
+
+        req.body.img = isCreateImg.url
+
+
       const rewards = await Rewards.create(req.body);
 
       res.status(201).json({
@@ -33,8 +44,19 @@ const createReward = async (req, res, next) => {
 };
 
 const updateReward = async (req, res, next) => {
-  const { id } = req.params;
+  const { id, img} = req.params;
   try {
+
+
+    if(img){
+      const isUpdateImg = await cloudinary.uploader.upload(img, {
+        folder: "rewards",
+      });
+  
+      req.body.img = isUpdateImg.url
+    }
+
+
     const rewards = await Rewards.findByIdAndUpdate(
       id,
       { $set: req.body },
