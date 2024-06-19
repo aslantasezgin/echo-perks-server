@@ -152,7 +152,7 @@ const orderAcceptedTemplate = (user, orderDate, orderPrice, orderProduct) => {
       </head>
       <body>
         <h1>Your Order Has Been Created</h1>
-        <p>Hello ${user.fullname},</p>
+        <p>Hello ${user[0].fullname},</p>
         <p>Your order has been successfully created. Here are the details:</p>
         <table>
           <tr>
@@ -168,20 +168,19 @@ const orderAcceptedTemplate = (user, orderDate, orderPrice, orderProduct) => {
           </tr>
           <tr>
             <td><strong>Ordered Product:</strong></td>
-            <td>${orderProduct.title}</td>
+            <td>${orderProduct[0].title}</td>
           </tr>
           <tr>
             <td><strong>Product Description:</strong></td>
-            <td>${orderProduct.description}</td>
+            <td>${orderProduct[0].description}</td>
           </tr>
         </table>
         <h2>Delivery Information:</h2>
         <ul>
-          <li><strong>Country:</strong> ${user.country}</li>
-          <li><strong>City:</strong> ${user.city}</li>
-          <li><strong>Address:</strong> ${user.address}</li>
+          <li><strong>Country:</strong> ${user[0].country}</li>
+          <li><strong>City:</strong> ${user[0].city}</li>
+          <li><strong>Address:</strong> ${user[0].address}</li>
         </ul>
-        <p>You can view the product image <a href="${orderProduct.img}">here</a>.</p>
         <p>If you have any questions, feel free to contact us.</p>
         <p>Thank you,<br> EchoPerks</p>
       </body>

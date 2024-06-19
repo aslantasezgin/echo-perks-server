@@ -1,5 +1,6 @@
 const Points = require("../modules/Points.js")
 const User = require("../modules/User.js")
+const { createNotification } = require("./notifications.js")
 
 
 
@@ -27,6 +28,9 @@ const addPoint = async(req,res,next) => {
         pointDescription: "Earned points from manuel points",
         pointDate: new Date(),
       })
+
+    const pointNotification = await createNotification(id, "Earned Points", `Congratulations. You earned ${parseFloat(point)} points` )  
+
     return res.status(200).json({isSuccess:true, message:"Points have been added successfully."})
     }catch(error){
         return res.status(400).json({isSuccess:false, message:"An error occurred while adding points."})

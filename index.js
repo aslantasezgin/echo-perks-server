@@ -22,6 +22,9 @@ const positionRoutes = require("./routes/positions.js")
 const countryRoutes = require("./routes/countries.js")
 const cityRoutes = require("./routes/cities.js")
 const pointRoutes = require("./routes/point.js")
+const notificationRoutes = require("./routes/notifications.js")
+
+
 //config
 dotenv.config();
           
@@ -53,6 +56,7 @@ app.use("/", positionRoutes)
 app.use("/", countryRoutes)
 app.use("/", cityRoutes)
 app.use("/", pointRoutes)
+app.use("/", notificationRoutes)
 
 db();
 const PORT = 5000;

@@ -2,6 +2,9 @@ const Rewards = require("../modules/Rewards.js");
 const Users = require("../modules/User.js");
 const Points = require("../modules/Points.js");
 const Orders = require("../modules/Orders.js");
+const Cities = require("../modules/Cities.js")
+const Countries = require("../modules/Countries.js")
+
 const cloudinary = require("cloudinary").v2;
 
 const { orderTemplate, sendMail, orderCreatedTemplate } = require("../utils/mail.js");
@@ -131,19 +134,19 @@ const earnReward = async (req, res, next) => {
 
     if (reward.price > user.point) {
       return res
-        .status(400)
+        .status(200)
         .json({
           isSuccess: false,
-          error: "Your points balance is not enough.",
+          message: "Your points balance is not enough.",
         });
     }
     let rewardQuantity = reward.quantity;
     if (rewardQuantity == 0) {
       return res
-        .status(400)
+        .status(200)
         .json({
           isSuccess: false,
-          error: "The gift you want to buy is sold out.",
+          message: "The gift you want to buy is sold out.",
         });
     }
     rewardQuantity--;
@@ -167,11 +170,14 @@ const earnReward = async (req, res, next) => {
         pointDescription: "Spent points from reward purchase",
         pointDate: new Date(),
       });
+
+      const city = await Cities.findById(user.cityId)
+      const country = await Countries.findOne({id : user.countryId})
         const userInfo = {
          userId: userId,
          fullname: user.fullname,
-         country:user.countryId,
-         city:user.cityId,
+         country:country.name,
+         city:city.name,
          email:user.email,
          address: user.address
         }

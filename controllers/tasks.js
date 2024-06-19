@@ -6,6 +6,7 @@ const {
   getUserTypeWithToken,
 } = require("../utils/getUserIdWithToken.js");
 const { sendMail, taskTemplate, taskUpdateTemplate } = require("../utils/mail.js");
+const { createNotification } = require("./notifications.js");
 
 const createTask = async (req, res, next) => {
   try {
@@ -36,6 +37,8 @@ const createTask = async (req, res, next) => {
 
     const mailTemplate = taskTemplate("You Have A New Task!", description);
     await sendMail(user.email, "You Have A New Task", mailTemplate);
+    const taskNotification = await createNotification(userId, "You Have A New Task", `There is a new task assigned to you. Please check your task list.` )  
+
   } catch (error) {
     res.status(500).json({ isSuccess: false, error: error });
   }
@@ -60,7 +63,7 @@ const updateTask = async (req, res, next) => {
     
 
     if(taskStatus == "3"){
-      console.log(taskDetail.userId)
+
       let userPoint = await User.findById(taskDetail.userId)
       let newBalance = userPoint.point + taskDetail.point
       await User.findByIdAndUpdate(
@@ -77,18 +80,20 @@ const updateTask = async (req, res, next) => {
         pointDate: new Date(),
       });
 
-
     }
 
 
     const mailTemplate = taskUpdateTemplate("Task Status Changed!", taskDetail.description);
     await sendMail(user.email, "Task Status Changed", mailTemplate);
+    const taskNotification = await createNotification(user._id, "Task status has been updated.", `Task status has been updated. Please check your task list.` )  
 
     return res.status(200).json({
       isSuccess: true,
       message: "Tasks updated successfully.",
       task,
     });
+
+
 
   } catch (error) {
     return res.status(500).json({
@@ -121,6 +126,7 @@ const getAllTasks = async (req, res, next) => {
 
 const getTaskDetail = async (req, res, next) => {
   const { id } = req.params;
+  console.log(id)
   try {
     const task = await Tasks.findById(id);
     return res.status(200).json({ isSuccess: true, task });
